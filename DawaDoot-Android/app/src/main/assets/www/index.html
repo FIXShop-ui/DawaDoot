@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DawaDoot — Medicine in time</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Status Bar (mobile feel) -->
+    <div class="status-bar">
+      <span class="time" id="statusTime">9:41</span>
+      <div class="status-icons">
+        <span>📶</span><span>🔋</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-circle">DD</div>
+        <div>
+          <h1>DawaDoot</h1>
+          <p class="tagline">Medicine in time. Care from the community.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+        <button class="profile-btn" id="profileBtn" title="Profile">
+          <span id="avatarInitial">P</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="mainContent">
+      <!-- HOME SCREEN -->
+      <section id="screen-home" class="screen active">
+        <div class="hero-card">
+          <h2>Need medicine fast?</h2>
+          <p>One tap alerts nearby pharmacies & helpers who have your regular medicine.</p>
+          <button class="yellow-sos-btn" id="sosBtn">
+            <span class="sos-icon">🟡</span>
+            <span>YELLOW SOS — I need medicine</span>
+          </button>
+          <button class="red-sos-btn" id="ambulanceBtn">
+            <span class="sos-icon">🔴</span>
+            <span>RED SOS — Medical emergency</span>
+          </button>
+          <p class="sos-explainer">Yellow = medicine request. Red = ambulance emergency only.</p>
+        </div>
+
+        <div class="quick-stats">
+          <div class="stat">
+            <strong id="statHelpers">24</strong>
+            <span>Helpers nearby</span>
+          </div>
+          <div class="stat">
+            <strong id="statPharmacies">8</strong>
+            <span>Open pharmacies</span>
+          </div>
+          <div class="stat">
+            <strong id="statBank">142</strong>
+            <span>Medicine Bank packs</span>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h3>How it works</h3>
+        </div>
+        <div class="steps-row">
+          <div class="step-pill">1. Tap SOS</div>
+          <div class="step-pill">2. Safety check</div>
+          <div class="step-pill">3. Match</div>
+          <div class="step-pill">4. Handover code</div>
+        </div>
+
+        <div class="card info-card">
+          <h4>💊 Medicine Bank</h4>
+          <p>Donated sealed medicine funds free SOS help for people who cannot pay. Every request can fund the next.</p>
+        </div>
+      </section>
+
+      <!-- SOS FLOW -->
+      <section id="screen-sos" class="screen">
+        <button class="back-btn" data-back="home">← Back</button>
+        <h2>Medicine SOS</h2>
+        <p class="subtitle">What medicine do you need?</p>
+
+        <div class="medicine-list" id="medicineList">
+          <button class="med-item" data-med="Daily heart tablet">❤️ Daily heart tablet</button>
+          <button class="med-item" data-med="Blood pressure medicine">🩸 Blood pressure medicine</button>
+          <button class="med-item" data-med="Diabetes / sugar tablet">🍬 Diabetes / sugar tablet</button>
+          <button class="med-item" data-med="Asthma inhaler">🫁 Asthma inhaler</button>
+          <button class="med-item" data-med="Other">🔍 Search other medicine</button>
+        </div>
+
+        <div id="customMedWrap" class="hidden">
+          <input type="text" id="customMedInput" placeholder="Type medicine name..." />
+          <button class="primary-btn" id="useCustomMed">Continue</button>
+        </div>
+      </section>
+
+      <!-- SAFETY CHECK -->
+      <section id="screen-safety" class="screen">
+        <button class="back-btn" data-back="sos">← Back</button>
+        <h2>Safety check</h2>
+        <p class="subtitle">Are you experiencing any of these right now?</p>
+
+        <div class="safety-options">
+          <button class="safety-btn danger" data-emergency="true">
+            💔 Chest pain
+          </button>
+          <button class="safety-btn danger" data-emergency="true">
+            😮 Hard to breathe
+          </button>
+          <button class="safety-btn danger" data-emergency="true">
+            😵 Feeling faint / dizzy
+          </button>
+          <button class="safety-btn safe" data-emergency="false">
+            ✅ None of these — just need regular medicine
+          </button>
+        </div>
+        <p class="note">If you select any red option we will skip peer help and call ambulance + alert family.</p>
+      </section>
+
+      <!-- MATCHING / RESULTS -->
+      <section id="screen-matching" class="screen">
+        <button class="back-btn" data-back="safety">← Back</button>
+        <h2 id="matchingTitle">Finding help nearby…</h2>
+        <p class="subtitle" id="matchingSub">Looking for pharmacies & helpers who have <strong id="requestedMed">your medicine</strong></p>
+
+        <div class="loader" id="matchLoader">
+          <div class="spinner"></div>
+          <p>Matching nearest verified help…</p>
+        </div>
+
+        <div id="matchResults" class="hidden">
+          <div class="result-card pharmacy" id="pharmacyCard">
+            <div class="result-header">
+              <span class="badge pharmacy-badge">Pharmacy</span>
+              <span class="distance" id="pharmDist">400 m</span>
+            </div>
+            <h3 id="pharmName">Sai Medical Hall</h3>
+            <p id="pharmStatus">Open now · Verified stock</p>
+            <button class="accept-btn" data-type="pharmacy">Request this pharmacy</button>
+          </div>
+
+          <div class="result-card helper" id="helperCard">
+            <div class="result-header">
+              <span class="badge helper-badge">Community Helper</span>
+              <span class="distance" id="helperDist">650 m</span>
+            </div>
+            <h3 id="helperName">Helper nearby</h3>
+            <p>Agreed to help · Has sealed pack</p>
+            <button class="accept-btn" data-type="helper">Request this helper</button>
+          </div>
+
+          <button class="ambulance-btn secondary" id="ambulanceFromMatch">
+            🚑 Still need ambulance?
+          </button>
+        </div>
+      </section>
+
+      <!-- HANDOVER -->
+      <section id="screen-handover" class="screen">
+        <h2>Help is on the way</h2>
+        <div class="handover-card">
+          <p class="from-label">From</p>
+          <h3 id="handoverFrom">Sai Medical Hall</h3>
+          <p id="handoverDist">400 m away · Open now</p>
+
+          <div class="code-box">
+            <p>Your 4-digit handover code</p>
+            <div class="code" id="handoverCode">4821</div>
+            <p class="code-note">Show this code at pickup. It proves the right person received the medicine.</p>
+          </div>
+
+          <div class="action-row">
+            <button class="primary-btn" id="getDirections">Get directions</button>
+            <button class="secondary-btn" id="markReceived">I received it</button>
+          </div>
+        </div>
+
+        <div class="card success-card hidden" id="receivedSuccess">
+          <h3>✅ Medicine received</h3>
+          <p>Thank you for using DawaDoot. You can donate a strip to the Medicine Bank or just say thanks.</p>
+          <button class="primary-btn" id="goHomeAfter">Back to home</button>
+        </div>
+      </section>
+
+      <!-- AMBULANCE -->
+      <section id="screen-ambulance" class="screen">
+        <button class="back-btn" data-back="home">← Back</button>
+        <h2>Ambulance request</h2>
+        <div class="ambulance-card">
+          <div class="pulse-circle">🚑</div>
+          <h3>Sharing your live location…</h3>
+          <p>We are contacting ambulance partners (Red Cross, hospitals) and alerting your family.</p>
+          <div class="family-alert">
+            <label>
+              <input type="checkbox" id="alertFamily" checked />
+              Also alert my family contacts
+            </label>
+          </div>
+          <button class="primary-btn" id="confirmAmbulance">Confirm & send request</button>
+          <p class="note">This is a simulated request for the demo. In production it links to real ambulance partners.</p>
+        </div>
+      </section>
+
+      <!-- LEADERBOARD -->
+      <section id="screen-leaderboard" class="screen">
+        <h2>🏆 Helper Leaderboard</h2>
+        <p class="subtitle">Community heroes who help people get medicine in time</p>
+
+        <div class="leaderboard-tabs">
+          <button class="tab active" data-tab="helpers">Helpers</button>
+          <button class="tab" data-tab="pharmacies">Pharmacies</button>
+          <button class="tab" data-tab="donors">Donors</button>
+        </div>
+
+        <div class="leaderboard-list" id="leaderboardList">
+          <!-- filled by JS -->
+        </div>
+
+        <div class="card reward-info">
+          <h4>🎁 Monthly Rewards</h4>
+          <ul>
+            <li><strong>Top 3 Helpers</strong> → Free basic health insurance for 1 month (partner plan)</li>
+            <li><strong>Top Pharmacy</strong> → Featured listing + free Medicine Bank storage support</li>
+            <li><strong>Top Donor</strong> → Impact certificate + public recognition</li>
+            <li>Every 5 successful helps → Badge + priority matching</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- HELPERS / BECOME HELPER -->
+      <section id="screen-helpers" class="screen">
+        <h2>Become a Helper</h2>
+        <p class="subtitle">Neighbours who agree to share sealed, unexpired, labelled common medicine</p>
+
+        <div class="card">
+          <h4>Rules for safe sharing</h4>
+          <ul class="rules">
+            <li>Only sealed, unexpired, labelled packs</li>
+            <li>Pharmacies are always first responders</li>
+            <li>Strong / prescription medicines need pharmacist check</li>
+            <li>Meet at pharmacy or public place + use 4-digit code</li>
+            <li>Your identity stays hidden until both accept</li>
+          </ul>
+        </div>
+
+        <form id="helperForm" class="form">
+          <label>Your name
+            <input type="text" id="helperNameInput" required placeholder="Full name" />
+          </label>
+          <label>Phone (for verification)
+            <input type="tel" id="helperPhone" required placeholder="98XXXXXXXX" />
+          </label>
+          <label>Medicines you can share (comma separated)
+            <input type="text" id="helperMeds" placeholder="e.g. Amlodipine, Metformin" />
+          </label>
+          <button type="submit" class="primary-btn">Sign up as Helper</button>
+        </form>
+
+        <div id="helperSuccess" class="card success-card hidden">
+          <h3>✅ You are now a Helper!</h3>
+          <p>You will appear in the matching list when someone nearby needs medicine you can share. Keep sealed packs ready.</p>
+        </div>
+      </section>
+
+      <!-- MEDICINE BANK / DONATE -->
+      <section id="screen-bank" class="screen">
+        <h2>💊 Medicine Bank</h2>
+        <p class="subtitle">Donate sealed spare medicine or a small amount. Partner pharmacies check expiry and store it safely. Free SOS for those who cannot pay.</p>
+
+        <div class="bank-stats">
+          <div class="stat-box">
+            <strong id="bankPacks">142</strong>
+            <span>Packs available</span>
+          </div>
+          <div class="stat-box">
+            <strong id="freeSos">37</strong>
+            <span>Free SOS this month</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Donate medicine</h4>
+          <form id="donateForm" class="form">
+            <label>Medicine name
+              <input type="text" id="donateMedName" required />
+            </label>
+            <label>Quantity / strips
+              <input type="number" id="donateQty" min="1" value="1" required />
+            </label>
+            <label>Expiry (approx)
+              <input type="month" id="donateExpiry" />
+            </label>
+            <button type="submit" class="primary-btn">Submit donation request</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h4>Or donate money</h4>
+          <div class="amount-row">
+            <button class="amount-btn" data-amount="100">Rs 100</button>
+            <button class="amount-btn" data-amount="500">Rs 500</button>
+            <button class="amount-btn" data-amount="1000">Rs 1000</button>
+          </div>
+          <p class="note">In production this would open eSewa / Khalti. For demo we just record the intent.</p>
+        </div>
+      </section>
+
+      <!-- PROFILE / REWARDS -->
+      <section id="screen-profile" class="screen">
+        <h2>My Profile & Rewards</h2>
+        <div class="profile-card">
+          <div class="avatar large" id="profileAvatar">P</div>
+          <h3 id="profileName">Guest User</h3>
+          <p id="profileRole">Patient</p>
+        </div>
+
+        <div class="reward-summary">
+          <div class="reward-item">
+            <span class="reward-value" id="helpCount">0</span>
+            <span>Helps given</span>
+          </div>
+          <div class="reward-item">
+            <span class="reward-value" id="points">0</span>
+            <span>Points</span>
+          </div>
+          <div class="reward-item">
+            <span class="reward-value" id="rank">—</span>
+            <span>Rank</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Your Rewards</h4>
+          <ul id="rewardList">
+            <li>No rewards yet — help someone to start earning!</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h4>Available Rewards on Platform</h4>
+          <ul class="reward-catalog">
+            <li>🥇 Top 3 monthly helpers → <strong>1 month basic health insurance</strong> (partner)</li>
+            <li>⭐ 10 successful helps → Priority matching + Helper badge</li>
+            <li>💊 Donate 5+ packs → Medicine Bank Champion badge</li>
+            <li>📢 Featured on local impact stories</li>
+          </ul>
+        </div>
+
+        <button class="secondary-btn" id="logoutBtn">Reset demo data</button>
+      </section>
+
+      <!-- ACTIVE REQUESTS (for helpers view) -->
+      <section id="screen-requests" class="screen">
+        <h2>Active SOS Requests</h2>
+        <p class="subtitle">People nearby who need medical support right now</p>
+        <div id="activeRequestsList">
+          <!-- filled by JS -->
+        </div>
+        <p class="note" id="noRequestsNote">No active requests in your area right now. You will be notified when someone needs help.</p>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="home">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-screen="leaderboard">
+        <span class="nav-icon">🏆</span>
+        <span>Leaders</span>
+      </button>
+      <button class="nav-btn" data-screen="requests">
+        <span class="nav-icon">📋</span>
+        <span>Requests</span>
+      </button>
+      <button class="nav-btn" data-screen="helpers">
+        <span class="nav-icon">🤝</span>
+        <span>Help</span>
+      </button>
+      <button class="nav-btn" data-screen="bank">
+        <span class="nav-icon">💊</span>
+        <span>Bank</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
